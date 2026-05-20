@@ -1,0 +1,1308 @@
+﻿
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم - إدارة خدمات المعلوماتية</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Tahoma', 'Segoe UI', sans-serif; }
+        body { background: #f0f4f8; min-height: 100vh; }
+        .topbar {
+            background: linear-gradient(135deg, #0a3d62, #1a5276); color: white; padding: 12px 30px;
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.2); position: sticky; top: 0; z-index: 100;
+        }
+        .topbar .brand { display: flex; align-items: center; gap: 12px; }
+        .topbar .brand .logo-icon {
+            width: 40px; height: 40px; background: rgba(255,255,255,0.2); border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; font-size: 20px;
+        }
+        .topbar .brand h3 { font-size: 16px; font-weight: bold; }
+        .topbar .brand span { font-size: 11px; opacity: 0.8; }
+        .topbar .user-info { display: flex; align-items: center; gap: 20px; }
+        .topbar .user-avatar {
+            width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center;
+            justify-content: center; font-size: 18px; background: rgba(255,255,255,0.25);
+            background-size: cover; background-position: center; overflow: hidden;
+        }
+        .topbar .user-details small { display: block; opacity: 0.8; font-size: 10px; }
+        .btn-logout {
+            background: rgba(255,255,255,0.15); color: white; border: 1px solid rgba(255,255,255,0.3);
+            padding: 8px 18px; border-radius: 8px; cursor: pointer; font-size: 13px;
+        }
+        .btn-logout:hover { background: rgba(255,255,255,0.3); }
+        .main-container { display: flex; min-height: calc(100vh - 66px); }
+        .sidebar {
+            width: 260px; background: #fff; box-shadow: 2px 0 15px rgba(0,0,0,0.08); padding: 20px 0; overflow-y: auto;
+        }
+        .sidebar .menu-section { padding: 10px 20px; font-size: 11px; color: #999; text-transform: uppercase; }
+        .sidebar .menu-item {
+            display: flex; align-items: center; gap: 12px; padding: 12px 20px; cursor: pointer;
+            border-right: 3px solid transparent; color: #555; font-size: 14px; text-decoration: none;
+        }
+        .sidebar .menu-item:hover { background: #f5f8fa; border-right-color: #0a3d62; color: #0a3d62; }
+        .sidebar .menu-item.active { background: #eef5f9; border-right-color: #0a3d62; color: #0a3d62; font-weight: bold; }
+        .content-area { flex: 1; padding: 30px; overflow-y: auto; }
+        .page-title { font-size: 22px; color: #0a3d62; margin-bottom: 25px; border-bottom: 2px solid #e0e8ef; padding-bottom: 15px; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .stat-card { background: white; border-radius: 15px; padding: 22px; box-shadow: 0 4px 15px rgba(0,0,0,0.06); }
+        .stat-card .stat-icon { width: 45px; height: 45px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; margin-bottom: 12px; }
+        .stat-card .stat-value { font-size: 28px; font-weight: bold; color: #0a3d62; }
+        .stat-card .stat-label { font-size: 13px; color: #888; margin-top: 5px; }
+        .bg-blue { background: #e8f0fe; } .bg-green { background: #e6f4ea; } .bg-orange { background: #fef3e4; } .bg-purple { background: #f3e8fd; }
+        .table-container { background: white; border-radius: 15px; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.06); overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th { background: #f8fafb; padding: 12px 15px; text-align: right; color: #0a3d62; font-weight: bold; border-bottom: 2px solid #e0e8ef; }
+        td { padding: 10px 15px; border-bottom: 1px solid #eee; }
+        tr:hover td { background: #fafcfd; }
+        .badge { padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: bold; }
+        .badge-success { background: #d4edda; color: #155724; } .badge-warning { background: #fff3cd; color: #856404; }
+        .badge-danger { background: #f8d7da; color: #721c24; } .badge-info { background: #d1ecf1; color: #0c5460; }
+        .btn-action { padding: 6px 14px; border: none; border-radius: 6px; cursor: pointer; font-size: 12px; margin: 2px; }
+        .btn-primary { background: #0a3d62; color: white; } .btn-primary:hover { background: #0c4a75; }
+        .btn-success { background: #27ae60; color: white; } .btn-warning { background: #f39c12; color: white; }
+        .btn-danger { background: #e74c3c; color: white; } .btn-info { background: #2980b9; color: white; }
+        .form-card { background: white; border-radius: 15px; padding: 25px; box-shadow: 0 4px 15px rgba(0,0,0,0.06); max-width: 700px; }
+        .form-row { display: flex; gap: 20px; margin-bottom: 18px; flex-wrap: wrap; }
+        .form-field { flex: 1; min-width: 200px; }
+        .form-field label { display: block; margin-bottom: 6px; font-weight: bold; font-size: 13px; color: #555; }
+        .form-field input, .form-field select, .form-field textarea {
+            width: 100%; padding: 10px 14px; border: 1.5px solid #ddd; border-radius: 8px; font-size: 13px;
+        }
+        .form-field input:focus, .form-field select:focus, .form-field textarea:focus { outline: none; border-color: #0a3d62; }
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 200; justify-content: center; align-items: center; }
+        .modal-overlay.show { display: flex; }
+        .modal-content { background: white; border-radius: 20px; padding: 30px; max-width: 600px; width: 90%; max-height: 80vh; overflow-y: auto; }
+        .alert-box { padding: 12px 18px; border-radius: 10px; margin: 8px 0; display: flex; justify-content: space-between; align-items: center; }
+        .alert-payment { background: #fee2e2; color: #991b1b; border-right: 4px solid #ef4444; }
+        .alert-payment_confirm { background: #ffedd5; color: #9a3412; border-right: 4px solid #f97316; }
+        .alert-offer_follow { background: #fef9c3; color: #854d0e; border-right: 4px solid #eab308; }
+        .alert-legal { background: #f3e8ff; color: #6b21a8; border-right: 4px solid #a855f7; }
+        .alert-provider { background: #dbeafe; color: #1e3a8a; border-right: 4px solid #3b82f6; }
+        .shift-section { background: #f9f9f9; border-radius: 12px; padding: 15px; margin-bottom: 15px; }
+        .print-btn { background: #6c5ce7; color: white; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; }
+        .smart-filter { background: #f8fafb; padding: 20px; border-radius: 15px; margin-bottom: 20px; display: flex; gap: 15px; flex-wrap: wrap; align-items: end; }
+        .services-checkboxes { max-height: 150px; overflow-y: auto; border: 1px solid #ddd; padding: 8px; border-radius: 6px; }
+        .services-checkboxes label { display: block; margin-bottom: 5px; }
+    </style>
+</head>
+<body>
+    <div class="topbar">
+        <div class="brand">
+            <div class="logo-icon">📡</div>
+            <div><h3>إدارة خدمات المعلوماتية</h3><span>مديرية اتصالات النجف الأشرف</span></div>
+        </div>
+        <div class="user-info">
+            <div class="user-avatar" id="topAvatar">👤</div>
+            <div class="user-details">
+                <strong id="displayName">المستخدم</strong>
+                <small id="displayRole">الصلاحية</small>
+            </div>
+            <button class="btn-logout" onclick="logout()">🚪 خروج</button>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <div class="sidebar" id="sidebar">
+            <div class="menu-section">📊 الرئيسية</div>
+            <div class="menu-item active" data-section="dashboard">📋 لوحة التحكم</div>
+            <div class="menu-item" data-section="profile">👤 الملف الشخصي</div>
+
+            <div class="menu-section" id="marketingMenu" style="display:none;">📢 شعبة التسويق</div>
+            <div class="menu-item marketing-item" data-section="servicesList" style="display:none;">📦 الخدمات والعروض</div>
+            <div class="menu-item marketing-item" data-section="createOffer" style="display:none;">📝 إنشاء عرض سعر</div>
+            <div class="menu-item marketing-item" data-section="offersList" style="display:none;">📋 قائمة العروض</div>
+            <div class="menu-item marketing-item" data-section="entitiesList" style="display:none;">🏢 الجهات المستفيدة</div>
+
+            <div class="menu-section" id="servicesMenu" style="display:none;">⚙️ شعبة إدارة الخدمات</div>
+            <div class="menu-item services-item" data-section="contractsList" style="display:none;">📜 إدارة العقود</div>
+            <div class="menu-item services-item" data-section="providersList" style="display:none;">🏭 الشركات المزودة</div>
+            <div class="menu-item services-item" data-section="paymentsTracking" style="display:none;">💰 متابعة الدفعات</div>
+            <div class="menu-item services-item" data-section="revenues" style="display:none;">📈 الإيرادات</div>
+
+            <div class="menu-section" id="notifMenu" style="display:none;">🔔 الإشعارات</div>
+            <div class="menu-item services-item" data-section="notifPayment" style="display:none;">🔴 إشعارات التسديد</div>
+            <div class="menu-item services-item" data-section="notifConfirm" style="display:none;">🟠 تأكيد التسديد</div>
+            <div class="menu-item services-item" data-section="notifOffer" style="display:none;">🟡 متابعة العروض</div>
+            <div class="menu-item services-item" data-section="notifLegal" style="display:none;">⚖️ الإجراءات القانونية</div>
+            <div class="menu-item services-item" data-section="notifProvider" style="display:none;">🔵 إشعارات مزودي الخدمة</div>
+
+            <div class="menu-section" id="archiveMenu" style="display:none;">📁 الأرشيف المتقدم</div>
+            <div class="menu-item services-item" data-section="archivePayments" style="display:none;">💳 كتب التسديد</div>
+            <div class="menu-item services-item" data-section="archiveProviders" style="display:none;">🏭 كتب مزودي الخدمة</div>
+            <div class="menu-item services-item" data-section="archiveDirectorate" style="display:none;">🏛️ كتب المديرية</div>
+            <div class="menu-item services-item" data-section="archiveOffers" style="display:none;">📨 كتب متابعة العروض</div>
+            <div class="menu-item services-item" data-section="archiveAll" style="display:none;">🗂️ كل الكتب</div>
+
+            <div class="menu-item services-item" data-section="accessPermissions" style="display:none;">🪪 تصاريح الدخول</div>
+            <div class="menu-item services-item" data-section="employees" style="display:none;">👨‍💼 الموظفون</div>
+            <div class="menu-item services-item" data-section="smartFilter" style="display:none;">🔍 بحث ذكي</div>
+        </div>
+        <div class="content-area" id="contentArea"></div>
+    </div>
+
+    <div class="modal-overlay" id="modalOverlay"><div class="modal-content" id="modalContent"></div></div>
+
+    <script>
+        // ============ الجلسة ============
+        const currentUser = JSON.parse(sessionStorage.getItem('currentUser'));
+        if (!currentUser) window.location.href = 'index.html';
+
+        const USERS_KEY = 'app_users';
+        function loadUsersDB() { return JSON.parse(localStorage.getItem(USERS_KEY) || '{}'); }
+        function saveUsersDB(users) { localStorage.setItem(USERS_KEY, JSON.stringify(users)); }
+
+        document.getElementById('displayName').textContent = currentUser.name;
+        document.getElementById('displayRole').textContent = currentUser.department;
+        const topAvatar = document.getElementById('topAvatar');
+        if (currentUser.avatar) {
+            topAvatar.style.backgroundImage = `url(${currentUser.avatar})`;
+            topAvatar.textContent = '';
+        } else {
+            topAvatar.textContent = '👤';
+            topAvatar.style.backgroundImage = '';
+        }
+
+        if (currentUser.role === 'admin' || currentUser.role === 'marketing') {
+            document.getElementById('marketingMenu').style.display = 'block';
+            document.querySelectorAll('.marketing-item').forEach(el => el.style.display = 'flex');
+        }
+        if (currentUser.role === 'admin' || currentUser.role === 'services') {
+            document.getElementById('servicesMenu').style.display = 'block';
+            document.getElementById('notifMenu').style.display = 'block';
+            document.getElementById('archiveMenu').style.display = 'block';
+            document.querySelectorAll('.services-item').forEach(el => el.style.display = 'flex');
+        }
+
+        // ============ قاعدة البيانات ============
+        const DB_KEY = 'it_services_db';
+        const DEFAULT_DB = {
+            services: [],
+            entities: [],
+            providers: [],
+            offers: [],
+            contracts: [],
+            notifications: [],
+            archive: [],
+            accessPermissions: [],
+            employees: [],
+            nextId: { services:1, entities:1, providers:1, offers:1, contracts:1, notifications:1, archive:1, access:1, employees:1 }
+        };
+
+        function getDB() {
+            const saved = localStorage.getItem(DB_KEY);
+            if (!saved) {
+                saveDB(DEFAULT_DB);
+                return JSON.parse(JSON.stringify(DEFAULT_DB));
+            }
+            let db = JSON.parse(saved);
+            if (!db.services || !Array.isArray(db.services)) db.services = [];
+            db.services.forEach(s => {
+                if (!s.type) s.type = 'واي فاي';
+                if (!s.bandwidth) s.bandwidth = '';
+                if (!s.capacity) s.capacity = '';
+            });
+            for (let key in DEFAULT_DB) {
+                if (!(key in db)) {
+                    db[key] = JSON.parse(JSON.stringify(DEFAULT_DB[key]));
+                }
+            }
+            if (!db.nextId) db.nextId = {};
+            for (let k in DEFAULT_DB.nextId) {
+                if (!(k in db.nextId)) db.nextId[k] = DEFAULT_DB.nextId[k];
+            }
+            saveDB(db);
+            return db;
+        }
+        function saveDB(db) { localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+        let DB = getDB();
+
+        // ============ التنقل ============
+        document.querySelectorAll('.menu-item').forEach(item => {
+            item.addEventListener('click', function() {
+                document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+                loadSection(this.getAttribute('data-section'));
+            });
+        });
+
+        function loadSection(section) {
+            const container = document.getElementById('contentArea');
+            DB = getDB();
+            switch(section) {
+                case 'dashboard': renderDashboard(container); break;
+                case 'profile': renderProfile(container); break;
+                case 'servicesList': renderServicesList(container); break;
+                case 'createOffer': renderCreateOffer(container); break;
+                case 'offersList': renderOffersList(container); break;
+                case 'entitiesList': renderEntitiesList(container); break;
+                case 'contractsList': renderContractsList(container); break;
+                case 'providersList': renderProvidersList(container); break;
+                case 'paymentsTracking': renderPaymentsTracking(container); break;
+                case 'revenues': renderRevenues(container); break;
+                case 'notifPayment': renderNotificationsByCategory(container, 'payment'); break;
+                case 'notifConfirm': renderNotificationsByCategory(container, 'payment_confirm'); break;
+                case 'notifOffer': renderNotificationsByCategory(container, 'offer_follow'); break;
+                case 'notifLegal': renderNotificationsByCategory(container, 'legal'); break;
+                case 'notifProvider': renderNotificationsByCategory(container, 'provider'); break;
+                case 'archivePayments': renderArchiveByCategory(container, 'تسديد'); break;
+                case 'archiveProviders': renderArchiveByCategory(container, 'مزود_خدمة'); break;
+                case 'archiveDirectorate': renderArchiveByCategory(container, 'مديرية'); break;
+                case 'archiveOffers': renderArchiveByCategory(container, 'متابعة_عرض'); break;
+                case 'archiveAll': renderArchiveAll(container); break;
+                case 'accessPermissions': renderAccessPermissions(container); break;
+                case 'employees': renderEmployees(container); break;
+                case 'smartFilter': renderSmartFilter(container); break;
+            }
+        }
+
+        // ============ نظام الإشعارات الذكي ============
+        function generateAllNotifications() {
+            const today = new Date();
+            DB = getDB();
+            let changed = false;
+
+            DB.contracts.forEach(contract => {
+                if (contract.status !== 'نشط') return;
+                contract.paymentSchedule.forEach(payment => {
+                    if (payment.status !== 'معلق') return;
+                    const dueDate = new Date(payment.dueDate);
+                    const daysUntilDue = Math.ceil((dueDate - today) / (1000*60*60*24));
+                    if (daysUntilDue <= 5 && daysUntilDue > 0) {
+                        addNotifIfNew(contract.id, payment.id, 'payment',
+                            `🚨 تذكير: دفعة ${payment.amount.toLocaleString()} د.ع للمستفيد "${contract.entityName}" خلال ${daysUntilDue} أيام`);
+                        changed = true;
+                    }
+                    const daysPastDue = Math.ceil((today - dueDate) / (1000*60*60*24));
+                    if (daysPastDue >= 30 && daysPastDue < 45) {
+                        addNotifIfNew(contract.id, payment.id, 'payment_confirm',
+                            `📢 تأكيد: ضرورة إرسال كتاب تأكيد التسديد لـ"${contract.entityName}" لتأخر السداد أكثر من شهر`);
+                        changed = true;
+                    }
+                    if (daysPastDue >= 45) {
+                        addNotifIfNew(contract.id, payment.id, 'legal',
+                            `⚖️ إجراء قانوني: مر شهر ونصف على استحقاق دفعة "${contract.entityName}" - يرجى اتخاذ الإجراءات القانونية`);
+                        changed = true;
+                    }
+                });
+            });
+
+            DB.offers.forEach(offer => {
+                if (offer.status === 'مرسل') {
+                    const offerDate = new Date(offer.date);
+                    const daysSinceOffer = Math.ceil((today - offerDate) / (1000*60*60*24));
+                    if (daysSinceOffer >= 10) {
+                        addNotifIfNew(offer.id, null, 'offer_follow',
+                            `📋 متابعة عرض: مضى 10 أيام على عرض السعر لـ"${offer.entityName}" دون تعاقد - يرجى المتابعة`);
+                        changed = true;
+                    }
+                }
+            });
+
+            DB.archive.forEach(arch => {
+                if (arch.category === 'مزود_خدمة' && arch.completed !== true) {
+                    const archDate = new Date(arch.date);
+                    const daysSinceArch = Math.ceil((today - archDate) / (1000*60*60*24));
+                    if (daysSinceArch >= 5) {
+                        addNotifIfNew(arch.id, null, 'provider',
+                            `🔧 تذكير مزود خدمة: كتاب "${arch.bookNumber}" لم يتم التأشير عليه بالتنفيذ بعد 5 أيام`);
+                        changed = true;
+                    }
+                }
+            });
+
+            if (changed) saveDB(DB);
+        }
+
+        function addNotifIfNew(refId, paymentId, category, message) {
+            const exists = DB.notifications.find(n =>
+                n.refId === refId && n.paymentId === paymentId && n.category === category && n.message === message
+            );
+            if (!exists) {
+                DB.notifications.push({
+                    id: DB.nextId.notifications++,
+                    refId: refId,
+                    paymentId: paymentId || null,
+                    category: category,
+                    message: message,
+                    date: new Date().toISOString().split('T')[0],
+                    pinned: false
+                });
+            }
+        }
+
+        function renderNotificationsByCategory(container, category) {
+            generateAllNotifications();
+            DB = getDB();
+            const notifs = DB.notifications.filter(n => n.category === category).reverse();
+            let title = '';
+            switch(category) {
+                case 'payment': title = '🔴 إشعارات التسديد'; break;
+                case 'payment_confirm': title = '🟠 تأكيد التسديد'; break;
+                case 'offer_follow': title = '🟡 متابعة العروض'; break;
+                case 'legal': title = '⚖️ الإجراءات القانونية'; break;
+                case 'provider': title = '🔵 إشعارات مزودي الخدمة'; break;
+            }
+            container.innerHTML = `<h2 class="page-title">${title}</h2>
+            <div class="table-container">${notifs.map(n => `
+                <div class="alert-box alert-${category}">
+                    <span>${n.date} - ${n.message} ${n.pinned ? '📌' : ''}</span>
+                    <div>
+                        <button class="btn-action btn-warning" onclick="editNotification(${n.id})">✏️</button>
+                        <button class="btn-action btn-danger" onclick="deleteNotification(${n.id})">🗑️</button>
+                        <button class="btn-action btn-info" onclick="togglePinNotification(${n.id})">${n.pinned ? 'فك' : 'تثبيت'}</button>
+                    </div>
+                </div>`).join('') || '<p>لا توجد إشعارات</p>'}</div>`;
+        }
+
+        function deleteNotification(id){ DB=getDB(); DB.notifications=DB.notifications.filter(n=>n.id!==id); saveDB(DB); loadSection(document.querySelector('.menu-item.active').dataset.section); }
+        function editNotification(id){
+            DB=getDB(); const n=DB.notifications.find(nn=>nn.id===id); if(!n) return;
+            document.getElementById('modalContent').innerHTML=`<h3>تعديل</h3><form onsubmit="saveNotificationEdit(event,${id})"><textarea id="notifMsg">${n.message}</textarea><button type="submit" class="btn-action btn-primary">💾</button></form>`; openModal();
+        }
+        function saveNotificationEdit(e,id){ e.preventDefault(); DB=getDB(); const n=DB.notifications.find(nn=>nn.id===id); if(n){ n.message=document.getElementById('notifMsg').value; saveDB(DB); } closeModal(); loadSection(document.querySelector('.menu-item.active').dataset.section); }
+        function togglePinNotification(id) { DB=getDB(); const n=DB.notifications.find(nn=>nn.id===id); if(n){ n.pinned=!n.pinned; saveDB(DB); } loadSection(document.querySelector('.menu-item.active').dataset.section); }
+
+        // ============ الأرشيف المتقدم ============
+        function renderArchiveByCategory(container, category) {
+            DB=getDB();
+            let items = DB.archive.filter(a => a.category === category);
+            let title = '';
+            switch(category) {
+                case 'تسديد': title = '💳 كتب التسديد'; break;
+                case 'مزود_خدمة': title = '🏭 كتب مزودي الخدمة'; break;
+                case 'مديرية': title = '🏛️ كتب المديرية'; break;
+                case 'متابعة_عرض': title = '📨 كتب متابعة العروض'; break;
+            }
+            container.innerHTML = `
+                <h2 class="page-title">${title}</h2>
+                <button class="btn-action btn-primary" onclick="showAddArchiveForm('${category}')">➕ إضافة كتاب</button>
+                <button class="print-btn" onclick="printTable('archiveTable')">🖨️ طباعة</button>
+                <div class="table-container"><table id="archiveTable"><thead><tr><th>#</th><th>رقم الكتاب</th><th>التاريخ</th><th>الجهة</th><th>النوع</th><th>الموضوع</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody>
+                ${items.map(a=>{
+                    const statusBadge = a.completed ? '<span class="badge badge-success">تم التنفيذ</span>' : '<span class="badge badge-warning">معلق</span>';
+                    return `<tr><td>${a.id}</td><td>${a.bookNumber}</td><td>${a.date}</td><td>${a.entity}</td><td><span class="badge badge-info">${a.type}</span></td><td>${a.subject}</td><td>${statusBadge}</td>
+                    <td>
+                        ${a.category==='مزود_خدمة' && !a.completed ? `<button class="btn-action btn-success" onclick="markArchiveCompleted(${a.id})">✔️ تنفيذ</button>` : ''}
+                        <button class="btn-action btn-warning" onclick="editArchive(${a.id})">✏️</button>
+                        <button class="btn-action btn-danger" onclick="deleteArchive(${a.id})">🗑️</button>
+                        <button class="print-btn" onclick="printSingleArchive(${a.id})">🖨️</button>
+                    </td></tr>`;
+                }).join('')}</tbody></table></div>`;
+        }
+
+        function renderArchiveAll(container) {
+            DB=getDB();
+            container.innerHTML = `
+                <h2 class="page-title">🗂️ كل الكتب</h2>
+                <button class="btn-action btn-primary" onclick="showAddArchiveForm()">➕ كتاب جديد</button>
+                <button class="print-btn" onclick="printTable('archiveAllTable')">🖨️ طباعة</button>
+                <div class="table-container"><table id="archiveAllTable"><thead><tr><th>#</th><th>رقم الكتاب</th><th>التاريخ</th><th>الجهة</th><th>الفئة</th><th>النوع</th><th>الموضوع</th><th>إجراءات</th></tr></thead><tbody>
+                ${DB.archive.map(a=>`<tr><td>${a.id}</td><td>${a.bookNumber}</td><td>${a.date}</td><td>${a.entity}</td><td>${a.category||'-'}</td><td>${a.type}</td><td>${a.subject}</td>
+                <td>
+                    <button class="btn-action btn-warning" onclick="editArchive(${a.id})">✏️</button>
+                    <button class="btn-action btn-danger" onclick="deleteArchive(${a.id})">🗑️</button>
+                </td></tr>`).join('')}</tbody></table></div>`;
+        }
+
+        function showAddArchiveForm(presetCategory) {
+            DB=getDB();
+            const categoryOptions = ['تسديد','مزود_خدمة','مديرية','متابعة_عرض'];
+            const selected = presetCategory || '';
+            document.getElementById('modalContent').innerHTML = `
+                <h3>➕ كتاب جديد</h3>
+                <form onsubmit="addArchiveItem(event)">
+                    <div class="form-field"><label>رقم الكتاب</label><input id="archBook" required></div>
+                    <div class="form-field"><label>التاريخ</label><input type="date" id="archDate" required></div>
+                    <div class="form-field"><label>الجهة</label><select id="archEntity">${DB.entities.map(e=>`<option>${e.name}</option>`).join('')}</select></div>
+                    <div class="form-field"><label>الفئة</label><select id="archCategory">${categoryOptions.map(c=>`<option value="${c}" ${c===selected?'selected':''}>${c}</option>`).join('')}</select></div>
+                    <div class="form-field"><label>النوع</label><select id="archType"><option>صادر</option><option>وارد</option></select></div>
+                    <div class="form-field"><label>الموضوع</label><input id="archSubject" required></div>
+                    <button type="submit" class="btn-action btn-primary">💾 حفظ</button>
+                </form>`; openModal();
+        }
+        function addArchiveItem(e){
+            e.preventDefault(); DB=getDB();
+            DB.archive.push({
+                id: DB.nextId.archive++,
+                bookNumber: document.getElementById('archBook').value,
+                date: document.getElementById('archDate').value,
+                entity: document.getElementById('archEntity').value,
+                category: document.getElementById('archCategory').value,
+                type: document.getElementById('archType').value,
+                subject: document.getElementById('archSubject').value,
+                completed: false
+            });
+            saveDB(DB); closeModal();
+            loadSection(document.querySelector('.menu-item.active').dataset.section);
+        }
+        function markArchiveCompleted(id) {
+            DB=getDB(); const a=DB.archive.find(aa=>aa.id===id);
+            if(a){ a.completed = true; saveDB(DB); loadSection(document.querySelector('.menu-item.active').dataset.section); }
+        }
+        function editArchive(id) {
+            DB=getDB(); const a=DB.archive.find(aa=>aa.id===id); if(!a) return;
+            const categoryOptions = ['تسديد','مزود_خدمة','مديرية','متابعة_عرض'];
+            document.getElementById('modalContent').innerHTML = `
+                <h3>✏️ تعديل كتاب</h3>
+                <form onsubmit="updateArchive(event,${id})">
+                    <div class="form-field"><label>رقم الكتاب</label><input id="archBook" value="${a.bookNumber}" required></div>
+                    <div class="form-field"><label>التاريخ</label><input type="date" id="archDate" value="${a.date}" required></div>
+                    <div class="form-field"><label>الجهة</label><select id="archEntity">${DB.entities.map(e=>`<option ${e.name===a.entity?'selected':''}>${e.name}</option>`).join('')}</select></div>
+                    <div class="form-field"><label>الفئة</label><select id="archCategory">${categoryOptions.map(c=>`<option value="${c}" ${c===a.category?'selected':''}>${c}</option>`).join('')}</select></div>
+                    <div class="form-field"><label>النوع</label><select id="archType"><option ${a.type==='صادر'?'selected':''}>صادر</option><option ${a.type==='وارد'?'selected':''}>وارد</option></select></div>
+                    <div class="form-field"><label>الموضوع</label><input id="archSubject" value="${a.subject}" required></div>
+                    <button type="submit" class="btn-action btn-primary">💾 تحديث</button>
+                </form>`; openModal();
+        }
+        function updateArchive(e,id){
+            e.preventDefault(); DB=getDB(); const a=DB.archive.find(aa=>aa.id===id);
+            if(a){
+                a.bookNumber = document.getElementById('archBook').value;
+                a.date = document.getElementById('archDate').value;
+                a.entity = document.getElementById('archEntity').value;
+                a.category = document.getElementById('archCategory').value;
+                a.type = document.getElementById('archType').value;
+                a.subject = document.getElementById('archSubject').value;
+                saveDB(DB);
+            }
+            closeModal(); loadSection(document.querySelector('.menu-item.active').dataset.section);
+        }
+        function deleteArchive(id){ if(confirm('حذف؟')){ DB=getDB(); DB.archive=DB.archive.filter(a=>a.id!==id); saveDB(DB); loadSection(document.querySelector('.menu-item.active').dataset.section); } }
+        function printSingleArchive(id){
+            const a = DB.archive.find(aa=>aa.id===id); if(!a) return;
+            const w = window.open('','_blank');
+            w.document.write(`<html dir="rtl"><head><style>body{font-family:Tahoma;padding:20px;}</style></head><body><h2>كتاب ${a.bookNumber}</h2><p>التاريخ: ${a.date}</p><p>الجهة: ${a.entity}</p><p>النوع: ${a.type}</p><p>الموضوع: ${a.subject}</p></body></html>`);
+            w.document.close(); w.print();
+        }
+
+        // ============ طباعة عامة ============
+        function printTable(tableId) {
+            const table = document.getElementById(tableId);
+            if (!table) return;
+            const w = window.open('','_blank','width=800,height=600');
+            w.document.write(`<html dir="rtl"><head><style>body{font-family:Tahoma;padding:20px;} table{border-collapse:collapse;width:100%;} th,td{border:1px solid #ccc;padding:6px;}</style></head><body>${table.outerHTML}</body></html>`);
+            w.document.close(); w.print();
+        }
+
+        // ============ لوحة التحكم ============
+        function renderDashboard(container) {
+            generateAllNotifications();
+            DB = getDB();
+            const totalServices = DB.services.length;
+            const totalEntities = DB.entities.length;
+            const activeContracts = DB.contracts.filter(c => c.status === 'نشط').length;
+            const pendingPayments = DB.contracts.reduce((sum, c) => sum + c.paymentSchedule.filter(p => p.status === 'معلق').length, 0);
+            container.innerHTML = `
+                <h2 class="page-title">📋 لوحة التحكم</h2>
+                <div class="stats-grid">
+                    <div class="stat-card"><div class="stat-icon bg-blue">📦</div><div class="stat-value">${totalServices}</div><div class="stat-label">الخدمات</div></div>
+                    <div class="stat-card"><div class="stat-icon bg-green">🏢</div><div class="stat-value">${totalEntities}</div><div class="stat-label">الجهات</div></div>
+                    <div class="stat-card"><div class="stat-icon bg-orange">📜</div><div class="stat-value">${activeContracts}</div><div class="stat-label">عقود نشطة</div></div>
+                    <div class="stat-card"><div class="stat-icon bg-purple">💰</div><div class="stat-value">${pendingPayments}</div><div class="stat-label">دفعات معلقة</div></div>
+                </div>
+                <h3>🔔 آخر الإشعارات</h3>
+                <div class="table-container">${DB.notifications.slice(-5).reverse().map(n => `
+                    <div class="alert-box alert-${n.category || 'info'}">
+                        <span><strong>${n.date}</strong> - ${n.message}</span>
+                    </div>`).join('') || '<p>لا توجد إشعارات</p>'}</div>`;
+        }
+
+        // ============ الملف الشخصي ============
+        function renderProfile(container) {
+            const users = loadUsersDB();
+            const user = users[currentUser.username] || {};
+            container.innerHTML = `
+                <h2 class="page-title">👤 الملف الشخصي</h2>
+                <div class="form-card">
+                    <form onsubmit="updateProfile(event)">
+                        <div class="form-row">
+                            <div class="form-field"><label>الاسم الكامل</label><input type="text" id="profName" value="${user.name || ''}" required></div>
+                            <div class="form-field"><label>اسم المستخدم</label><input type="text" id="profUsername" value="${currentUser.username}" required></div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-field"><label>كلمة المرور الجديدة</label><input type="password" id="profPassword" placeholder="كلمة مرور جديدة"></div>
+                            <div class="form-field"><label>تأكيد كلمة المرور</label><input type="password" id="profConfirm" placeholder="تأكيد كلمة المرور"></div>
+                        </div>
+                        <div class="form-field" style="margin-bottom:15px;">
+                            <label>الصورة الشخصية</label>
+                            <input type="file" id="profAvatar" accept="image/*" onchange="previewAvatar(event)">
+                            <div style="margin-top:10px; display:flex; align-items:center; gap:15px;">
+                                <div id="avatarPreview" style="width:60px;height:60px;border-radius:50%;background-size:cover;background-position:center;border:2px solid #ddd;${user.avatar ? `background-image:url(${user.avatar})` : 'display:flex;align-items:center;justify-content:center;font-size:24px;'}">${user.avatar ? '' : '👤'}</div>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-action btn-primary" style="padding:10px 30px;">💾 حفظ التغييرات</button>
+                    </form>
+                </div>`;
+        }
+        function previewAvatar(event) {
+            const file = event.target.files[0]; if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const preview = document.getElementById('avatarPreview');
+                preview.style.backgroundImage = `url(${e.target.result})`;
+                preview.textContent = '';
+                preview.dataset.base64 = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+        function updateProfile(e) {
+            e.preventDefault();
+            const users = loadUsersDB();
+            const oldUsername = currentUser.username;
+            const newUsername = document.getElementById('profUsername').value.trim();
+            const newName = document.getElementById('profName').value.trim();
+            const newPassword = document.getElementById('profPassword').value;
+            const confirm = document.getElementById('profConfirm').value;
+            const avatarPreview = document.getElementById('avatarPreview');
+            const newAvatar = avatarPreview.dataset.base64 || users[oldUsername]?.avatar || '';
+            if (newPassword && newPassword !== confirm) { alert('❌ كلمة المرور غير متطابقة'); return; }
+            if (newUsername !== oldUsername && users[newUsername]) { alert('❌ اسم المستخدم موجود مسبقاً'); return; }
+            const userData = users[oldUsername];
+            userData.name = newName; userData.avatar = newAvatar;
+            if (newPassword) userData.password = newPassword;
+            if (newUsername !== oldUsername) { users[newUsername] = userData; delete users[oldUsername]; }
+            saveUsersDB(users);
+            currentUser.name = newName; currentUser.username = newUsername; currentUser.avatar = newAvatar;
+            sessionStorage.setItem('currentUser', JSON.stringify(currentUser));
+            document.getElementById('displayName').textContent = newName;
+            const topAv = document.getElementById('topAvatar');
+            if (newAvatar) { topAv.style.backgroundImage = `url(${newAvatar})`; topAv.textContent = ''; }
+            else { topAv.textContent = '👤'; topAv.style.backgroundImage = ''; }
+            alert('✅ تم تحديث الملف الشخصي بنجاح');
+            loadSection('profile');
+        }
+
+        // ============ الخدمات ============
+        function renderServicesList(container) {
+            DB = getDB();
+            container.innerHTML = `
+                <h2 class="page-title">📦 الخدمات والعروض</h2>
+                <button class="btn-action btn-primary" style="margin-bottom:20px; padding:10px 20px;" onclick="showAddServiceForm()">➕ إضافة خدمة</button>
+                <div class="table-container"><table>
+                    <thead><tr><th>#</th><th>الاسم</th><th>النوع</th><th>السرعة</th><th>الباند</th><th>السعة</th><th>السعر</th><th>إجراءات</th></tr></thead>
+                    <tbody>${DB.services.map(s => `<tr>
+                        <td>${s.id}</td><td>${s.name}</td><td>${s.type || ''}</td><td>${s.speed || ''}</td><td>${s.bandwidth || ''}</td><td>${s.capacity || ''}</td><td>${s.price.toLocaleString()}</td>
+                        <td><button class="btn-action btn-warning" onclick="editService(${s.id})">✏️</button>
+                            <button class="btn-action btn-danger" onclick="deleteService(${s.id})">🗑️</button></td>
+                    </tr>`).join('')}</tbody>
+                </table></div>`;
+        }
+
+        function showAddServiceForm() {
+            document.getElementById('modalContent').innerHTML = `
+                <h3>➕ خدمة جديدة</h3>
+                <form onsubmit="addService(event)">
+                    <div class="form-field"><label>اسم الخدمة</label><input id="svcName" required></div>
+                    <div class="form-row">
+                        <div class="form-field">
+                            <label>النوع</label>
+                            <select id="svcType" onchange="toggleCustomType()">
+                                <option value="واي فاي">واي فاي</option>
+                                <option value="FTTH">FTTH</option>
+                                <option value="Per User">Per User</option>
+                                <option value="مخصص">مخصص (أكتب النوع)</option>
+                            </select>
+                        </div>
+                        <div class="form-field" id="customTypeField" style="display:none;">
+                            <label>النوع المخصص</label>
+                            <input id="svcCustomType" placeholder="اكتب نوع الخدمة">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-field"><label>السرعة</label><input id="svcSpeed"></div>
+                        <div class="form-field"><label>الباندويث</label><input id="svcBandwidth"></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-field"><label>السعة</label><input id="svcCapacity"></div>
+                        <div class="form-field"><label>السعر (دينار عراقي)</label><input type="number" id="svcPrice" required></div>
+                    </div>
+                    <button type="submit" class="btn-action btn-primary">💾 حفظ</button>
+                    <button type="button" class="btn-action btn-danger" onclick="closeModal()">❌</button>
+                </form>`; openModal();
+        }
+        function toggleCustomType() {
+            const sel = document.getElementById('svcType');
+            const customDiv = document.getElementById('customTypeField');
+            customDiv.style.display = sel.value === 'مخصص' ? 'block' : 'none';
+        }
+        function addService(e) {
+            e.preventDefault(); DB = getDB();
+            let type = document.getElementById('svcType').value;
+            if (type === 'مخصص') {
+                type = document.getElementById('svcCustomType').value.trim();
+                if (!type) { alert('الرجاء كتابة النوع المخصص'); return; }
+            }
+            DB.services.push({
+                id: DB.nextId.services++,
+                name: document.getElementById('svcName').value,
+                type: type,
+                speed: document.getElementById('svcSpeed').value,
+                bandwidth: document.getElementById('svcBandwidth').value,
+                capacity: document.getElementById('svcCapacity').value,
+                price: parseInt(document.getElementById('svcPrice').value)
+            });
+            saveDB(DB); closeModal(); loadSection('servicesList');
+        }
+        function editService(id) {
+            DB=getDB(); const s = DB.services.find(s=>s.id===id); if(!s) return;
+            const isCustom = !['واي فاي','FTTH','Per User'].includes(s.type);
+            document.getElementById('modalContent').innerHTML = `
+                <h3>✏️ تعديل الخدمة</h3>
+                <form onsubmit="updateService(event,${id})">
+                    <div class="form-field"><label>الاسم</label><input id="svcName" value="${s.name}" required></div>
+                    <div class="form-row">
+                        <div class="form-field">
+                            <label>النوع</label>
+                            <select id="svcType" onchange="toggleCustomType()">
+                                <option value="واي فاي" ${s.type==='واي فاي'?'selected':''}>واي فاي</option>
+                                <option value="FTTH" ${s.type==='FTTH'?'selected':''}>FTTH</option>
+                                <option value="Per User" ${s.type==='Per User'?'selected':''}>Per User</option>
+                                <option value="مخصص" ${isCustom?'selected':''}>مخصص (أكتب النوع)</option>
+                            </select>
+                        </div>
+                        <div class="form-field" id="customTypeField" style="display:${isCustom?'block':'none'};">
+                            <label>النوع المخصص</label>
+                            <input id="svcCustomType" value="${isCustom ? s.type : ''}">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-field"><label>السرعة</label><input id="svcSpeed" value="${s.speed || ''}"></div>
+                        <div class="form-field"><label>الباندويث</label><input id="svcBandwidth" value="${s.bandwidth || ''}"></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-field"><label>السعة</label><input id="svcCapacity" value="${s.capacity || ''}"></div>
+                        <div class="form-field"><label>السعر</label><input type="number" id="svcPrice" value="${s.price}" required></div>
+                    </div>
+                    <button type="submit" class="btn-action btn-primary">💾 تحديث</button>
+                </form>`; openModal();
+        }
+        function updateService(e,id) {
+            e.preventDefault(); DB=getDB(); const s=DB.services.find(s=>s.id===id); if(!s) return;
+            let type = document.getElementById('svcType').value;
+            if (type === 'مخصص') {
+                type = document.getElementById('svcCustomType').value.trim();
+                if (!type) { alert('الرجاء كتابة النوع المخصص'); return; }
+            }
+            s.name = document.getElementById('svcName').value;
+            s.type = type;
+            s.speed = document.getElementById('svcSpeed').value;
+            s.bandwidth = document.getElementById('svcBandwidth').value;
+            s.capacity = document.getElementById('svcCapacity').value;
+            s.price = parseInt(document.getElementById('svcPrice').value);
+            saveDB(DB); closeModal(); loadSection('servicesList');
+        }
+        function deleteService(id) {
+            if(confirm('حذف الخدمة؟')){ DB=getDB(); DB.services=DB.services.filter(s=>s.id!==id); saveDB(DB); loadSection('servicesList'); }
+        }
+
+        // ============ عروض الأسعار ============
+        function renderCreateOffer(container) {
+            DB=getDB();
+            container.innerHTML = `
+                <h2 class="page-title">📝 عرض سعر</h2>
+                <div class="form-card"><form onsubmit="createOffer(event)">
+                    <div class="form-row"><div class="form-field"><label>الجهة</label><select id="offerEntity" required>${DB.entities.map(e=>`<option value="${e.id}">${e.name}</option>`).join('')}</select></div>
+                    <div class="form-field"><label>الخدمة</label><select id="offerService" required>${DB.services.map(s=>`<option value="${s.id}">${s.name} - ${s.price.toLocaleString()}</option>`).join('')}</select></div></div>
+                    <div class="form-field"><label>المدير</label><input id="offerManager" value="المهندس محمد الجبوري" required></div>
+                    <div class="form-field"><label>ملاحظات</label><textarea id="offerNotes"></textarea></div>
+                    <button type="submit" class="btn-action btn-primary">📄 حفظ</button>
+                    <button type="button" class="btn-action btn-success" onclick="printOffer()">🖨️ طباعة</button>
+                </form></div>`;
+        }
+        function createOffer(e) {
+            e.preventDefault(); DB=getDB();
+            const entityId=parseInt(document.getElementById('offerEntity').value);
+            const serviceId=parseInt(document.getElementById('offerService').value);
+            const entity=DB.entities.find(en=>en.id===entityId);
+            const service=DB.services.find(s=>s.id===serviceId);
+            if(!entity||!service) return;
+            DB.offers.push({
+                id:DB.nextId.offers++, entityId, entityName:entity.name, serviceId, serviceName:service.name,
+                servicePrice:service.price, managerName:document.getElementById('offerManager').value,
+                notes:document.getElementById('offerNotes').value, date:new Date().toISOString().split('T')[0], status:'مرسل'
+            });
+            entity.status='مرسل عرض'; saveDB(DB); alert('✅ تم إنشاء العرض'); loadSection('createOffer');
+        }
+        function printOffer() {
+            const entityId=parseInt(document.getElementById('offerEntity').value);
+            const serviceId=parseInt(document.getElementById('offerService').value);
+            DB=getDB();
+            const entity=DB.entities.find(en=>en.id===entityId);
+            const service=DB.services.find(s=>s.id===serviceId);
+            if(!entity||!service) return;
+            const w=window.open('','_blank','width=800,height=600');
+            w.document.write(`<html dir="rtl"><head><title>عرض سعر</title><style>body{font-family:Tahoma;padding:40px;} .header{text-align:center;border-bottom:3px solid #0a3d62;padding-bottom:20px;margin-bottom:30px;} table{width:100%;border-collapse:collapse;} td{padding:8px;border:1px solid #ddd;}</style></head><body><div class="header"><h2>وزارة الاتصالات</h2><h3>مديرية اتصالات النجف الأشرف</h3></div><p>التاريخ: ${new Date().toLocaleDateString('ar-IQ')}</p><p>السيد مدير ${entity.name} المحترم</p><table><tr><td>الخدمة</td><td>${service.name}</td></tr><tr><td>السعر</td><td>${service.price.toLocaleString()} دينار</td></tr></table><p style="margin-top:30px;">المدير: ${document.getElementById('offerManager').value}</p></body></html>`);
+            w.document.close(); w.print();
+        }
+
+        // ============ قائمة العروض ============
+        function renderOffersList(container) {
+            DB=getDB();
+            container.innerHTML = `<h2 class="page-title">📋 قائمة العروض</h2>
+                <div class="table-container"><table><thead><tr><th>#</th><th>الجهة</th><th>الخدمة</th><th>التاريخ</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody>
+                ${DB.offers.map(o=>`<tr><td>${o.id}</td><td>${o.entityName}</td><td>${o.serviceName}</td><td>${o.date}</td><td><span class="badge ${o.status==='مرسل'?'badge-info':'badge-success'}">${o.status}</span></td>
+                <td>
+                    <button class="btn-action btn-warning" onclick="editOffer(${o.id})">✏️</button>
+                    <button class="btn-action btn-danger" onclick="deleteOffer(${o.id})">🗑️</button>
+                </td></tr>`).join('')}</tbody></table></div>`;
+        }
+        function editOffer(id) {
+            DB=getDB(); const o=DB.offers.find(of=>of.id===id); if(!o) return;
+            document.getElementById('modalContent').innerHTML = `<h3>✏️ تعديل عرض</h3>
+                <form onsubmit="updateOffer(event,${id})">
+                    <div class="form-field"><label>الحالة</label><select id="offerStatus">
+                        <option value="مرسل" ${o.status==='مرسل'?'selected':''}>مرسل</option>
+                        <option value="متعاقد" ${o.status==='متعاقد'?'selected':''}>متعاقد</option>
+                    </select></div>
+                    <button type="submit" class="btn-action btn-primary">💾 حفظ</button>
+                </form>`; openModal();
+        }
+        function updateOffer(e,id){
+            e.preventDefault(); DB=getDB(); const o=DB.offers.find(of=>of.id===id);
+            if(o){ o.status=document.getElementById('offerStatus').value; saveDB(DB); }
+            closeModal(); loadSection('offersList');
+        }
+        function deleteOffer(id){ if(confirm('حذف العرض؟')){ DB=getDB(); DB.offers=DB.offers.filter(o=>o.id!==id); saveDB(DB); loadSection('offersList'); } }
+
+        // ============ الجهات ============
+        function renderEntitiesList(container) {
+            DB=getDB();
+            container.innerHTML = `
+                <h2 class="page-title">🏢 الجهات المستفيدة</h2>
+                <button class="btn-action btn-primary" style="margin-bottom:20px;" onclick="showAddEntityForm()">➕ إضافة جهة</button>
+                <div class="table-container"><table><thead><tr><th>#</th><th>الاسم</th><th>البريد</th><th>الهاتف</th><th>المزود</th><th>النسبة %</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody>
+                ${DB.entities.map(e => {
+                    const prov = e.providerCompany ? DB.providers.find(p=>p.id==e.providerCompany) : null;
+                    return `<tr><td>${e.id}</td><td>${e.name}</td><td>${e.email}</td><td>${e.phone}</td><td>${prov?prov.name:'-'}</td><td>${e.commission||'-'}</td><td><span class="badge ${e.status==='متعاقد'?'badge-success':e.status==='مرسل عرض'?'badge-warning':'badge-info'}">${e.status}</span></td>
+                    <td>
+                        <button class="btn-action btn-warning" onclick="editEntity(${e.id})">✏️</button>
+                        <button class="btn-action btn-danger" onclick="deleteEntity(${e.id})">🗑️</button>
+                        <button class="btn-action btn-primary" onclick="sendOfferToEntity(${e.id})">📧</button>
+                    </td></tr>`;
+                }).join('')}
+                </tbody></table></div>`;
+        }
+        function showAddEntityForm() {
+            DB=getDB();
+            document.getElementById('modalContent').innerHTML = `
+                <h3>➕ جهة جديدة</h3>
+                <form onsubmit="addEntity(event)">
+                    <div class="form-row"><div class="form-field"><label>الاسم</label><input id="entName" required></div><div class="form-field"><label>البريد</label><input type="email" id="entEmail" required></div></div>
+                    <div class="form-row"><div class="form-field"><label>الهاتف</label><input id="entPhone" required></div><div class="form-field"><label>العنوان</label><input id="entAddress"></div></div>
+                    <div class="form-row"><div class="form-field"><label>المزود</label><select id="entProvider"><option value="">--</option>${DB.providers.map(p=>`<option value="${p.id}">${p.name}</option>`).join('')}</select></div><div class="form-field"><label>النسبة %</label><input type="number" id="entCommission" min="0" max="100"></div></div>
+                    <button type="submit" class="btn-action btn-primary">💾 حفظ</button>
+                    <button type="button" class="btn-action btn-danger" onclick="closeModal()">❌</button>
+                </form>`; openModal();
+        }
+        function addEntity(e) {
+            e.preventDefault(); DB=getDB();
+            const prov = document.getElementById('entProvider').value;
+            DB.entities.push({
+                id: DB.nextId.entities++,
+                name: document.getElementById('entName').value,
+                email: document.getElementById('entEmail').value,
+                phone: document.getElementById('entPhone').value,
+                address: document.getElementById('entAddress').value,
+                providerCompany: prov ? parseInt(prov) : null,
+                commission: document.getElementById('entCommission').value || null,
+                status: 'جديد'
+            });
+            saveDB(DB); closeModal(); loadSection('entitiesList');
+        }
+        function editEntity(id) {
+            DB=getDB(); const e=DB.entities.find(en=>en.id===id); if(!e) return;
+            document.getElementById('modalContent').innerHTML = `
+                <h3>✏️ تعديل جهة</h3>
+                <form onsubmit="updateEntity(event,${id})">
+                    <div class="form-row"><div class="form-field"><label>الاسم</label><input id="entName" value="${e.name}" required></div><div class="form-field"><label>البريد</label><input type="email" id="entEmail" value="${e.email}" required></div></div>
+                    <div class="form-row"><div class="form-field"><label>الهاتف</label><input id="entPhone" value="${e.phone}" required></div><div class="form-field"><label>العنوان</label><input id="entAddress" value="${e.address||''}"></div></div>
+                    <div class="form-row"><div class="form-field"><label>المزود</label><select id="entProvider"><option value="">--</option>${DB.providers.map(p=>`<option value="${p.id}" ${e.providerCompany==p.id?'selected':''}>${p.name}</option>`).join('')}</select></div><div class="form-field"><label>النسبة %</label><input type="number" id="entCommission" value="${e.commission||''}"></div></div>
+                    <div class="form-field"><label>الحالة</label><select id="entStatus">${['جديد','مرسل عرض','متعاقد'].map(s=>`<option value="${s}" ${e.status===s?'selected':''}>${s}</option>`).join('')}</select></div>
+                    <button type="submit" class="btn-action btn-primary">💾 تحديث</button>
+                    <button type="button" class="btn-action btn-danger" onclick="closeModal()">❌</button>
+                </form>`; openModal();
+        }
+        function updateEntity(e,id) {
+            e.preventDefault(); DB=getDB(); const ent=DB.entities.find(en=>en.id===id); if(!ent) return;
+            ent.name=document.getElementById('entName').value; ent.email=document.getElementById('entEmail').value;
+            ent.phone=document.getElementById('entPhone').value; ent.address=document.getElementById('entAddress').value;
+            const prov=document.getElementById('entProvider').value; ent.providerCompany = prov ? parseInt(prov) : null;
+            ent.commission = document.getElementById('entCommission').value || null;
+            ent.status = document.getElementById('entStatus').value;
+            saveDB(DB); closeModal(); loadSection('entitiesList');
+        }
+        function deleteEntity(id){ if(confirm('حذف الجهة؟ قد يؤثر على العقود!')){ DB=getDB(); DB.entities=DB.entities.filter(e=>e.id!==id); saveDB(DB); loadSection('entitiesList'); } }
+        function sendOfferToEntity(id) { loadSection('createOffer'); setTimeout(()=>{ const s=document.getElementById('offerEntity'); if(s) s.value=id; },100); }
+
+        // ============ المزودين ============
+        function renderProvidersList(container) {
+            DB=getDB();
+            container.innerHTML = `
+                <h2 class="page-title">🏭 الشركات المزودة</h2>
+                <button class="btn-action btn-primary" onclick="showAddProviderForm()">➕ إضافة شركة</button>
+                <div class="table-container"><table><thead><tr><th>#</th><th>الاسم</th><th>جهة الاتصال</th><th>هاتف</th><th>إجراءات</th></tr></thead><tbody>
+                ${DB.providers.map(p=>`<tr><td>${p.id}</td><td>${p.name}</td><td>${p.contact||'-'}</td><td>${p.phone||'-'}</td>
+                <td>
+                    <button class="btn-action btn-warning" onclick="editProvider(${p.id})">✏️</button>
+                    <button class="btn-action btn-danger" onclick="deleteProvider(${p.id})">🗑️</button>
+                </td></tr>`).join('')}
+                </tbody></table></div>`;
+        }
+        function showAddProviderForm() {
+            document.getElementById('modalContent').innerHTML = `
+                <h3>➕ شركة مزودة</h3><form onsubmit="addProvider(event)">
+                    <div class="form-field"><label>الاسم</label><input id="provName" required></div>
+                    <div class="form-row"><div class="form-field"><label>جهة الاتصال</label><input id="provContact"></div><div class="form-field"><label>الهاتف</label><input id="provPhone"></div></div>
+                    <button type="submit" class="btn-action btn-primary">💾 حفظ</button>
+                    <button type="button" class="btn-action btn-danger" onclick="closeModal()">❌</button>
+                </form>`; openModal();
+        }
+        function addProvider(e) { e.preventDefault(); DB=getDB(); DB.providers.push({ id:DB.nextId.providers++, name:document.getElementById('provName').value, contact:document.getElementById('provContact').value, phone:document.getElementById('provPhone').value }); saveDB(DB); closeModal(); loadSection('providersList'); }
+        function editProvider(id) {
+            DB=getDB(); const p=DB.providers.find(pr=>pr.id===id); if(!p) return;
+            document.getElementById('modalContent').innerHTML = `
+                <h3>✏️ تعديل شركة</h3><form onsubmit="updateProvider(event,${id})">
+                    <div class="form-field"><label>الاسم</label><input id="provName" value="${p.name}" required></div>
+                    <div class="form-row"><div class="form-field"><label>جهة الاتصال</label><input id="provContact" value="${p.contact||''}"></div><div class="form-field"><label>الهاتف</label><input id="provPhone" value="${p.phone||''}"></div></div>
+                    <button type="submit" class="btn-action btn-primary">💾 تحديث</button>
+                    <button type="button" class="btn-action btn-danger" onclick="closeModal()">❌</button>
+                </form>`; openModal();
+        }
+        function updateProvider(e,id) { e.preventDefault(); DB=getDB(); const p=DB.providers.find(pr=>pr.id===id); if(p){ p.name=document.getElementById('provName').value; p.contact=document.getElementById('provContact').value; p.phone=document.getElementById('provPhone').value; saveDB(DB); } closeModal(); loadSection('providersList'); }
+        function deleteProvider(id){ if(confirm('حذف المزود؟')){ DB=getDB(); DB.providers=DB.providers.filter(p=>p.id!==id); saveDB(DB); loadSection('providersList'); } }
+
+        // ============ العقود (الإصدار المحدث) ============
+        function renderContractsList(container) {
+            DB = getDB();
+            container.innerHTML = `
+                <h2 class="page-title">📜 العقود</h2>
+                <button class="btn-action btn-primary" onclick="showAddContractForm()">➕ عقد جديد</button>
+                <button class="print-btn" onclick="printTable('contractsTable')">🖨️ طباعة الكل</button>
+                <div class="table-container"><table id="contractsTable"><thead><tr><th>#</th><th>المستفيد</th><th>الخدمات</th><th>بداية</th><th>نهاية</th><th>نوع العقد</th><th>حالة</th><th>إجراءات</th></tr></thead><tbody>
+                ${DB.contracts.map(c => `<tr><td>${c.id}</td><td>${c.entityName}</td><td>${c.servicesNames ? c.servicesNames.join('، ') : (c.serviceName || '')}</td><td>${c.startDate}</td><td>${c.endDate}</td><td>${c.contractType || '-'}</td>
+                <td><span class="badge ${c.status==='نشط'?'badge-success':c.status==='منتهي'?'badge-danger':'badge-warning'}">${c.status}</span></td>
+                <td>
+                    <button class="btn-action btn-primary" onclick="viewContract(${c.id})">👁️</button>
+                    <button class="btn-action btn-warning" onclick="editContract(${c.id})">✏️</button>
+                    <button class="btn-action btn-danger" onclick="deleteContract(${c.id})">🗑️</button>
+                    <button class="print-btn" onclick="printContract(${c.id})">🖨️</button>
+                </td></tr>`).join('')}</tbody></table></div>`;
+        }
+
+        function showAddContractForm() {
+            DB = getDB();
+            const servicesOptions = DB.services.map(s => `
+                <label><input type="checkbox" value="${s.id}" class="service-checkbox"> ${s.name} (${s.type || ''}) - ${s.price.toLocaleString()} د.ع</label>
+            `).join('');
+            document.getElementById('modalContent').innerHTML = `
+                <h3>➕ عقد جديد</h3>
+                <form onsubmit="addContract(event)">
+                    <div class="form-row"><div class="form-field"><label>الجهة</label><select id="contEntity" required>${DB.entities.map(e=>`<option value="${e.id}">${e.name}</option>`).join('')}</select></div></div>
+                    <div class="form-field">
+                        <label>اختر الخدمات (يمكنك اختيار أكثر من واحدة)</label>
+                        <div class="services-checkboxes" id="servicesCheckboxes">${servicesOptions}</div>
+                        <small>السعر الإجمالي: <span id="totalPriceDisplay">0</span> د.ع</small>
+                    </div>
+                    <div class="form-row"><div class="form-field"><label>تاريخ البداية</label><input type="date" id="contStart" required></div>
+                    <div class="form-field"><label>تاريخ النهاية</label><input type="date" id="contEnd" required></div></div>
+                    
+                    <!-- قسم إدارة المدة والدفعات الجديد -->
+                    <div class="form-row">
+                        <div class="form-field">
+                            <label>نوع المدة</label>
+                            <select id="contractType" onchange="handleContractTypeChange()">
+                                <option value="سنوي">سنوي</option>
+                                <option value="نصف سنوي">نصف سنوي</option>
+                                <option value="شهري">شهري</option>
+                                <option value="أشهر_مخصصة">عدد أشهر مخصصة</option>
+                                <option value="أيام_مخصصة">عدد أيام مخصصة</option>
+                            </select>
+                        </div>
+                        <div class="form-field" id="customDurationField" style="display:none;">
+                            <label>المدة المخصصة</label>
+                            <input type="number" id="customDuration" placeholder="أدخل العدد" min="1">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-field">
+                            <label>طريقة الدفع</label>
+                            <select id="paymentMethod" onchange="handlePaymentMethodChange()">
+                                <option value="اقساط_عدد_الدفعات">تقسيم المدة على عدد دفعات</option>
+                                <option value="كل_3_اشهر">كل 3 أشهر</option>
+                                <option value="كل_6_اشهر">كل 6 أشهر</option>
+                                <option value="اخر_يوم_بالعقد">آخر يوم في العقد (دفعة واحدة)</option>
+                            </select>
+                        </div>
+                        <div class="form-field" id="numPaymentsField">
+                            <label>عدد الدفعات</label>
+                            <input type="number" id="contPayments" value="12" min="1" required>
+                        </div>
+                    </div>
+                    <!-- نهاية قسم إدارة المدة والدفعات -->
+                    
+                    <button type="submit" class="btn-action btn-primary">💾 حفظ</button>
+                    <button type="button" class="btn-action btn-danger" onclick="closeModal()">❌</button>
+                </form>`;
+            document.querySelectorAll('.service-checkbox').forEach(cb => cb.addEventListener('change', updateTotalPrice));
+            handlePaymentMethodChange(); // ضبط الحقول الأولية
+            openModal();
+        }
+
+        function handleContractTypeChange() {
+            const type = document.getElementById('contractType').value;
+            const customDiv = document.getElementById('customDurationField');
+            customDiv.style.display = (type === 'أشهر_مخصصة' || type === 'أيام_مخصصة') ? 'block' : 'none';
+        }
+
+        function handlePaymentMethodChange() {
+            const method = document.getElementById('paymentMethod').value;
+            const numField = document.getElementById('numPaymentsField');
+            const numInput = document.getElementById('contPayments');
+            if (method === 'اخر_يوم_بالعقد') {
+                numField.style.display = 'none';
+                numInput.value = 1;
+            } else {
+                numField.style.display = 'block';
+                if (method === 'كل_3_اشهر') {
+                    // سنقوم بحساب العدد تلقائياً لاحقاً ولكن نتركه ظاهراً للتعديل إذا أراد
+                } else if (method === 'كل_6_اشهر') {
+                    // سنقوم بحساب العدد تلقائياً لاحقاً
+                }
+            }
+        }
+
+        function updateTotalPrice() {
+            const checkboxes = document.querySelectorAll('.service-checkbox:checked');
+            let total = 0;
+            DB.services.forEach(s => {
+                checkboxes.forEach(cb => { if (parseInt(cb.value) === s.id) total += s.price; });
+            });
+            document.getElementById('totalPriceDisplay').textContent = total.toLocaleString();
+        }
+
+        function addContract(e) {
+            e.preventDefault(); DB = getDB();
+            const entityId = parseInt(document.getElementById('contEntity').value);
+            const entity = DB.entities.find(en=>en.id===entityId);
+            if(!entity) return;
+            const selectedCheckboxes = document.querySelectorAll('.service-checkbox:checked');
+            if (selectedCheckboxes.length === 0) { alert('اختر خدمة واحدة على الأقل'); return; }
+            const selectedServiceIds = Array.from(selectedCheckboxes).map(cb => parseInt(cb.value));
+            const selectedServices = DB.services.filter(s => selectedServiceIds.includes(s.id));
+            const totalPrice = selectedServices.reduce((sum, s) => sum + s.price, 0);
+            const serviceNames = selectedServices.map(s => s.name);
+
+            const startDate = new Date(document.getElementById('contStart').value);
+            const endDate = new Date(document.getElementById('contEnd').value);
+            const contractType = document.getElementById('contractType').value;
+            const paymentMethod = document.getElementById('paymentMethod').value;
+            let numPayments = parseInt(document.getElementById('contPayments').value);
+
+            let schedule = [];
+            
+            // حساب المدة الفعلية بالأيام
+            const diffTime = Math.abs(endDate - startDate);
+            const totalDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            let totalMonths = (endDate.getFullYear() - startDate.getFullYear()) * 12 + (endDate.getMonth() - startDate.getMonth());
+            if (endDate.getDate() < startDate.getDate()) totalMonths--;
+
+            // ضبط عدد الدفعات حسب الطريقة
+            if (paymentMethod === 'كل_3_اشهر') {
+                numPayments = Math.ceil(totalMonths / 3);
+            } else if (paymentMethod === 'كل_6_اشهر') {
+                numPayments = Math.ceil(totalMonths / 6);
+            } else if (paymentMethod === 'اخر_يوم_بالعقد') {
+                numPayments = 1;
+            }
+
+            // تصحيح إذا كان عدد الدفعات أقل من 1
+            if (numPayments < 1) numPayments = 1;
+
+            // حساب مبلغ القسط الواحد
+            const amountPerPayment = Math.round(totalPrice / numPayments);
+            
+            // إنشاء جدول الدفعات
+            for (let i = 0; i < numPayments; i++) {
+                let dueDate;
+                if (paymentMethod === 'اخر_يوم_بالعقد') {
+                    dueDate = new Date(endDate);
+                } else {
+                    dueDate = new Date(startDate);
+                    // إضافة الأشهر بناءً على رقم الدفعة والفاصل الزمني
+                    let monthsToAdd = 0;
+                    if (paymentMethod === 'كل_3_اشهر') monthsToAdd = i * 3;
+                    else if (paymentMethod === 'كل_6_اشهر') monthsToAdd = i * 6;
+                    else monthsToAdd = Math.floor(i * (totalMonths / numPayments)); // توزيع متساوي
+                    
+                    dueDate.setMonth(dueDate.getMonth() + monthsToAdd);
+                    // تصحيح آخر دفعة لتكون في تاريخ النهاية بالضبط
+                    if (i === numPayments - 1 && dueDate < endDate) {
+                        dueDate = new Date(endDate);
+                    }
+                }
+                
+                schedule.push({
+                    id: i + 1,
+                    amount: amountPerPayment,
+                    dueDate: dueDate.toISOString().split('T')[0],
+                    status: 'معلق'
+                });
+            }
+
+            DB.contracts.push({
+                id: DB.nextId.contracts++,
+                entityId, entityName: entity.name,
+                serviceIds: selectedServiceIds,
+                servicesNames: serviceNames,
+                totalPrice: totalPrice,
+                startDate: document.getElementById('contStart').value,
+                endDate: document.getElementById('contEnd').value,
+                contractType: contractType,
+                paymentMethod: paymentMethod,
+                paymentSchedule: schedule,
+                status: 'نشط'
+            });
+            entity.status = 'متعاقد';
+            saveDB(DB); closeModal(); loadSection('contractsList');
+        }
+
+        function viewContract(id) {
+            DB=getDB(); const c=DB.contracts.find(cc=>cc.id===id); if(!c) return;
+            document.getElementById('modalContent').innerHTML = `
+                <h3>العقد ${c.id}</h3>
+                <p><strong>المستفيد:</strong> ${c.entityName}</p>
+                <p><strong>الخدمات:</strong> ${c.servicesNames ? c.servicesNames.join('، ') : (c.serviceName || '')}</p>
+                <p><strong>السعر الإجمالي:</strong> ${c.totalPrice ? c.totalPrice.toLocaleString() : ''} د.ع</p>
+                <p><strong>المدة:</strong> ${c.startDate} - ${c.endDate} | <strong>النوع:</strong> ${c.contractType || '-'} | <strong>طريقة الدفع:</strong> ${c.paymentMethod || '-'}</p>
+                <h4>جدول الدفعات</h4>
+                <table>${c.paymentSchedule.map(p=>`<tr><td>${p.id}</td><td>${p.amount.toLocaleString()}</td><td>${p.dueDate}</td><td>${p.status}</td></tr>`).join('')}</table>
+                <button onclick="closeModal()">إغلاق</button>`;
+            openModal();
+        }
+
+        function editContract(id) {
+            DB = getDB(); const c = DB.contracts.find(cc=>cc.id===id); if(!c) return;
+            document.getElementById('modalContent').innerHTML = `
+                <h3>✏️ تعديل عقد</h3>
+                <form onsubmit="updateContract(event,${id})">
+                    <div class="form-row"><div class="form-field"><label>بداية</label><input type="date" id="contStart" value="${c.startDate}"></div>
+                    <div class="form-field"><label>نهاية</label><input type="date" id="contEnd" value="${c.endDate}"></div></div>
+                    <div class="form-field"><label>الحالة</label><select id="contStatus">
+                        <option value="نشط" ${c.status==='نشط'?'selected':''}>نشط</option>
+                        <option value="منتهي" ${c.status==='منتهي'?'selected':''}>منتهي</option>
+                        <option value="معلق" ${c.status==='معلق'?'selected':''}>معلق</option>
+                    </select></div>
+                    <p style="color:red; font-size:12px;">تنبيه: تعديل التواريخ لا يغير جدول الدفعات تلقائياً. يرجى تعديل الدفعات يدوياً من متابعة الدفعات.</p>
+                    <button type="submit" class="btn-action btn-primary">💾 حفظ</button>
+                </form>`; openModal();
+        }
+        function updateContract(e,id) { e.preventDefault(); DB=getDB(); const c=DB.contracts.find(cc=>cc.id===id); if(c){ c.startDate=document.getElementById('contStart').value; c.endDate=document.getElementById('contEnd').value; c.status=document.getElementById('contStatus').value; saveDB(DB); } closeModal(); loadSection('contractsList'); }
+        function deleteContract(id) { if(confirm('حذف العقد؟')){ DB=getDB(); DB.contracts=DB.contracts.filter(c=>c.id!==id); saveDB(DB); loadSection('contractsList'); } }
+        function printContract(id) {
+            DB=getDB(); const c=DB.contracts.find(cc=>cc.id===id); if(!c) return;
+            const w=window.open('','_blank');
+            w.document.write(`<html dir="rtl"><head><style>body{font-family:Tahoma;padding:20px;} table{border-collapse:collapse;width:100%;} td{border:1px solid #000;padding:5px;}</style></head><body><h2>عقد ${c.id}</h2><p>${c.entityName} - الخدمات: ${c.servicesNames ? c.servicesNames.join('، ') : ''}</p><table>${c.paymentSchedule.map(p=>`<tr><td>${p.id}</td><td>${p.amount}</td><td>${p.dueDate}</td><td>${p.status}</td></tr>`).join('')}</table></body></html>`);
+            w.document.close(); w.print();
+        }
+
+        // ============ الدفعات ============
+        function renderPaymentsTracking(container) {
+            DB = getDB();
+            let all=[]; DB.contracts.forEach(c=>c.paymentSchedule.forEach(p=>all.push({...p,contractId:c.id,entityName:c.entityName})));
+            all.sort((a,b)=>new Date(a.dueDate)-new Date(b.dueDate));
+            container.innerHTML = `<h2 class="page-title">💰 متابعة الدفعات</h2>
+            <button class="print-btn" onclick="printTable('paymentsTable')">🖨️ طباعة</button>
+            <div class="table-container"><table id="paymentsTable"><thead><tr><th>المستفيد</th><th>الدفعة</th><th>المبلغ</th><th>التاريخ</th><th>حالة</th><th>إجراء</th></tr></thead><tbody>
+            ${all.map(p=>`<tr><td>${p.entityName}</td><td>${p.id}</td><td>${p.amount.toLocaleString()}</td><td>${p.dueDate}</td><td><span class="badge ${p.status==='مدفوع'?'badge-success':'badge-warning'}">${p.status}</span></td>
+            <td>
+                ${p.status==='معلق'?`<button class="btn-action btn-success" onclick="markAsPaid(${p.contractId},${p.id})">✅ تسديد</button>`:''}
+                <button class="btn-action btn-warning" onclick="editPayment(${p.contractId},${p.id})">✏️</button>
+                <button class="btn-action btn-danger" onclick="deletePayment(${p.contractId},${p.id})">🗑️</button>
+            </td></tr>`).join('')}</tbody></table></div>`;
+        }
+        function markAsPaid(cid,pid) {
+            DB=getDB(); const c=DB.contracts.find(cc=>cc.id===cid); if(c){ const p=c.paymentSchedule.find(pp=>pp.id===pid); if(p&&p.status==='معلق'){ p.status='مدفوع'; DB.notifications=DB.notifications.filter(n=>!(n.contractId===cid&&n.paymentId===pid&&n.type==='warning')); saveDB(DB); } } loadSection('paymentsTracking');
+        }
+        function editPayment(contractId, paymentId) {
+            DB=getDB(); const contract=DB.contracts.find(c=>c.id===contractId); if(!contract) return;
+            const payment=contract.paymentSchedule.find(p=>p.id===paymentId); if(!payment) return;
+            document.getElementById('modalContent').innerHTML = `<h3>✏️ تعديل دفعة</h3>
+                <form onsubmit="updatePayment(event,${contractId},${paymentId})">
+                    <div class="form-field"><label>المبلغ</label><input type="number" id="payAmount" value="${payment.amount}" required></div>
+                    <div class="form-field"><label>تاريخ الاستحقاق</label><input type="date" id="payDue" value="${payment.dueDate}" required></div>
+                    <div class="form-field"><label>الحالة</label><select id="payStatus">
+                        <option value="معلق" ${payment.status==='معلق'?'selected':''}>معلق</option>
+                        <option value="مدفوع" ${payment.status==='مدفوع'?'selected':''}>مدفوع</option>
+                    </select></div>
+                    <button type="submit" class="btn-action btn-primary">💾 تحديث</button>
+                </form>`; openModal();
+        }
+        function updatePayment(e, contractId, paymentId){
+            e.preventDefault(); DB=getDB();
+            const contract=DB.contracts.find(c=>c.id===contractId); if(!contract) return;
+            const payment=contract.paymentSchedule.find(p=>p.id===paymentId); if(!payment) return;
+            payment.amount=parseInt(document.getElementById('payAmount').value);
+            payment.dueDate=document.getElementById('payDue').value;
+            payment.status=document.getElementById('payStatus').value;
+            saveDB(DB); closeModal(); loadSection('paymentsTracking');
+        }
+        function deletePayment(contractId, paymentId){
+            if(confirm('حذف الدفعة؟ قد يؤثر على الجدول.')){
+                DB=getDB();
+                const contract=DB.contracts.find(c=>c.id===contractId);
+                if(contract){
+                    contract.paymentSchedule=contract.paymentSchedule.filter(p=>p.id!==paymentId);
+                    saveDB(DB);
+                    loadSection('paymentsTracking');
+                }
+            }
+        }
+
+        // ============ الإيرادات ============
+        function renderRevenues(container) {
+            DB = getDB();
+            let total=0; const entities={};
+            DB.contracts.forEach(c => c.paymentSchedule.filter(p=>p.status==='مدفوع').forEach(p=>{
+                total+=p.amount; entities[c.entityName] = (entities[c.entityName]||0)+p.amount;
+            }));
+            container.innerHTML = `<h2 class="page-title">📈 الإيرادات</h2><p>الإجمالي: <strong>${total.toLocaleString()} د.ع</strong></p>
+            <div class="table-container"><table id="revTable"><thead><tr><th>الجهة</th><th>الإيراد</th></tr></thead><tbody>
+            ${Object.entries(entities).map(([n,v])=>`<tr><td>${n}</td><td>${v.toLocaleString()}</td></tr>`).join('')}</tbody></table></div>
+            <button class="print-btn" onclick="printTable('revTable')">🖨️ طباعة</button>`;
+        }
+
+        // ============ تصاريح ============
+        function renderAccessPermissions(container) {
+            DB=getDB();
+            container.innerHTML = `<h2 class="page-title">🪪 تصاريح الدخول</h2>
+            <button class="btn-action btn-primary" onclick="showAddAccessForm()">➕ تصريح</button>
+            <button class="print-btn" onclick="printTable('accessTable')">🖨️ طباعة</button>
+            <div class="table-container"><table id="accessTable"><thead><tr><th>#</th><th>الاسم</th><th>الشركة</th><th>رقم الكتاب</th><th>تاريخ الانتهاء</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody>
+            ${DB.accessPermissions.map(a=>{ const exp=new Date(a.expiryDate)<new Date(); return `<tr><td>${a.id}</td><td>${a.personName}</td><td>${a.company}</td><td>${a.bookNumber}</td><td>${a.expiryDate}</td><td><span class="badge ${exp?'badge-danger':'badge-success'}">${exp?'منتهي':'ساري'}</span></td>
+            <td>
+                <button class="btn-action btn-warning" onclick="editAccess(${a.id})">✏️</button>
+                <button class="btn-action btn-danger" onclick="deleteAccess(${a.id})">🗑️</button>
+            </td></tr>`; }).join('')}</tbody></table></div>`;
+        }
+        function showAddAccessForm(){
+            document.getElementById('modalContent').innerHTML = `<h3>➕ تصريح</h3><form onsubmit="addAccess(event)">
+                <div class="form-field"><label>الاسم</label><input id="accName" required></div>
+                <div class="form-field"><label>الشركة</label><input id="accCompany" required></div>
+                <div class="form-field"><label>رقم الكتاب</label><input id="accBook" required></div>
+                <div class="form-field"><label>تاريخ الانتهاء</label><input type="date" id="accExpiry" required></div>
+                <button type="submit" class="btn-action btn-primary">💾 حفظ</button></form>`; openModal();
+        }
+        function addAccess(e){ e.preventDefault(); DB=getDB(); DB.accessPermissions.push({ id:DB.nextId.access++, personName:document.getElementById('accName').value, company:document.getElementById('accCompany').value, bookNumber:document.getElementById('accBook').value, expiryDate:document.getElementById('accExpiry').value }); saveDB(DB); closeModal(); loadSection('accessPermissions'); }
+        function editAccess(id) {
+            DB=getDB(); const a=DB.accessPermissions.find(ac=>ac.id===id); if(!a) return;
+            document.getElementById('modalContent').innerHTML = `<h3>✏️ تعديل تصريح</h3>
+                <form onsubmit="updateAccess(event,${id})">
+                    <div class="form-field"><label>الاسم</label><input id="accName" value="${a.personName}" required></div>
+                    <div class="form-field"><label>الشركة</label><input id="accCompany" value="${a.company}" required></div>
+                    <div class="form-field"><label>رقم الكتاب</label><input id="accBook" value="${a.bookNumber}" required></div>
+                    <div class="form-field"><label>تاريخ الانتهاء</label><input type="date" id="accExpiry" value="${a.expiryDate}" required></div>
+                    <button type="submit" class="btn-action btn-primary">💾 تحديث</button>
+                </form>`; openModal();
+        }
+        function updateAccess(e,id){
+            e.preventDefault(); DB=getDB(); const a=DB.accessPermissions.find(ac=>ac.id===id);
+            if(a){
+                a.personName=document.getElementById('accName').value;
+                a.company=document.getElementById('accCompany').value;
+                a.bookNumber=document.getElementById('accBook').value;
+                a.expiryDate=document.getElementById('accExpiry').value;
+                saveDB(DB);
+            }
+            closeModal(); loadSection('accessPermissions');
+        }
+        function deleteAccess(id){ if(confirm('حذف التصريح؟')){ DB=getDB(); DB.accessPermissions=DB.accessPermissions.filter(a=>a.id!==id); saveDB(DB); loadSection('accessPermissions'); } }
+
+        // ============ موظفين ============
+        function renderEmployees(container) {
+            DB=getDB();
+            const shifts = ['صباحي (8:30-14:30)', 'مسائي (14:30-20:00)', 'ليلي (20:00-8:00)'];
+            container.innerHTML = `<h2 class="page-title">👨‍💼 الموظفون</h2><button class="btn-action btn-primary" onclick="showAddEmployeeForm()">➕ موظف</button>
+            <button class="print-btn" onclick="printTable('empTableContainer')">🖨️ طباعة الكل</button><div id="empTableContainer">`;
+            shifts.forEach(shift => {
+                const emps = DB.employees.filter(e=>e.shift===shift);
+                container.innerHTML += `<div class="shift-section"><h3>${shift}</h3><div class="table-container"><table><thead><tr><th>#</th><th>الاسم</th><th>المنصب</th><th>المسؤولية</th><th>إجراءات</th></tr></thead><tbody>
+                ${emps.map(e=>`<tr><td>${e.id}</td><td>${e.name}</td><td>${e.position||'-'}</td><td>${e.responsibility||'-'}</td>
+                <td>
+                    <button class="btn-action btn-warning" onclick="editEmployee(${e.id})">✏️</button>
+                    <button class="btn-action btn-danger" onclick="deleteEmployee(${e.id})">🗑️</button>
+                </td></tr>`).join('')}</tbody></table></div></div>`;
+            });
+            container.innerHTML += `</div>`;
+        }
+        function showAddEmployeeForm(){
+            document.getElementById('modalContent').innerHTML = `<h3>➕ موظف</h3><form onsubmit="addEmployee(event)">
+                <div class="form-field"><label>الاسم</label><input id="empName" required></div>
+                <div class="form-row"><div class="form-field"><label>المنصب</label><input id="empPosition"></div><div class="form-field"><label>المسؤولية</label><input id="empResp"></div></div>
+                <div class="form-field"><label>الشفت</label><select id="empShift"><option value="صباحي (8:30-14:30)">صباحي</option><option value="مسائي (14:30-20:00)">مسائي</option><option value="ليلي (20:00-8:00)">ليلي</option></select></div>
+                <button type="submit" class="btn-action btn-primary">💾 حفظ</button></form>`; openModal();
+        }
+        function addEmployee(e){ e.preventDefault(); DB=getDB(); DB.employees.push({ id:DB.nextId.employees++, name:document.getElementById('empName').value, position:document.getElementById('empPosition').value, responsibility:document.getElementById('empResp').value, shift:document.getElementById('empShift').value }); saveDB(DB); closeModal(); loadSection('employees'); }
+        function editEmployee(id) {
+            DB=getDB(); const e=DB.employees.find(emp=>emp.id===id); if(!e) return;
+            document.getElementById('modalContent').innerHTML = `<h3>✏️ تعديل موظف</h3>
+                <form onsubmit="updateEmployee(event,${id})">
+                    <div class="form-field"><label>الاسم</label><input id="empName" value="${e.name}" required></div>
+                    <div class="form-row"><div class="form-field"><label>المنصب</label><input id="empPosition" value="${e.position||''}"></div>
+                    <div class="form-field"><label>المسؤولية</label><input id="empResp" value="${e.responsibility||''}"></div></div>
+                    <div class="form-field"><label>الشفت</label><select id="empShift">
+                        <option value="صباحي (8:30-14:30)" ${e.shift==='صباحي (8:30-14:30)'?'selected':''}>صباحي</option>
+                        <option value="مسائي (14:30-20:00)" ${e.shift==='مسائي (14:30-20:00)'?'selected':''}>مسائي</option>
+                        <option value="ليلي (20:00-8:00)" ${e.shift==='ليلي (20:00-8:00)'?'selected':''}>ليلي</option>
+                    </select></div>
+                    <button type="submit" class="btn-action btn-primary">💾 تحديث</button>
+                </form>`; openModal();
+        }
+        function updateEmployee(e,id){
+            e.preventDefault(); DB=getDB(); const emp=DB.employees.find(em=>em.id===id);
+            if(emp){
+                emp.name=document.getElementById('empName').value;
+                emp.position=document.getElementById('empPosition').value;
+                emp.responsibility=document.getElementById('empResp').value;
+                emp.shift=document.getElementById('empShift').value;
+                saveDB(DB);
+            }
+            closeModal(); loadSection('employees');
+        }
+        function deleteEmployee(id){ if(confirm('حذف الموظف؟')){ DB=getDB(); DB.employees=DB.employees.filter(e=>e.id!==id); saveDB(DB); loadSection('employees'); } }
+
+        // ============ بحث ذكي ============
+        function renderSmartFilter(container) {
+            DB = getDB();
+            container.innerHTML = `<h2 class="page-title">🔍 بحث ذكي</h2>
+            <div class="smart-filter">
+                <input type="text" id="fSearch" placeholder="ابحث في العقود أو الجهات...">
+                <button class="btn-action btn-primary" onclick="applySmartFilter()">بحث</button>
+            </div>
+            <div id="filterResults" class="table-container">اكتب كلمة للبحث</div>`;
+        }
+        function applySmartFilter() {
+            const q = document.getElementById('fSearch').value.toLowerCase();
+            DB = getDB();
+            const results = DB.contracts.filter(c => c.entityName.includes(q) || (c.servicesNames && c.servicesNames.some(n=>n.includes(q))));
+            document.getElementById('filterResults').innerHTML = results.length ? `<table>${results.map(c=>`<tr><td>${c.id}</td><td>${c.entityName}</td><td>${c.servicesNames ? c.servicesNames.join('، ') : ''}</td><td>${c.status}</td></tr>`).join('')}</table>` : 'لا نتائج';
+        }
+
+        // ============ عام ============
+        function openModal() { document.getElementById('modalOverlay').classList.add('show'); }
+        function closeModal() { document.getElementById('modalOverlay').classList.remove('show'); }
+        document.getElementById('modalOverlay').addEventListener('click', function(e) { if (e.target === this) closeModal(); });
+        function logout() { sessionStorage.clear(); window.location.href='index.html'; }
+        window.addEventListener('popstate', () => { if(!sessionStorage.getItem('currentUser')) window.location.href='index.html'; });
+
+        generateAllNotifications();
+        loadSection('dashboard');
+    </script>
+</body>
+</html>

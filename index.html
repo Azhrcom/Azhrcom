@@ -1,0 +1,160 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل الدخول - إدارة خدمات المعلوماتية</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Tahoma', 'Segoe UI', sans-serif; }
+        body {
+            min-height: 100vh; display: flex; align-items: center; justify-content: center;
+            background: linear-gradient(135deg, #0a3d62 0%, #3c6382 50%, #1e3799 100%); padding: 20px;
+        }
+        .login-container {
+            background: rgba(255,255,255,0.97); border-radius: 20px; box-shadow: 0 30px 60px rgba(0,0,0,0.4);
+            padding: 50px 40px; width: 100%; max-width: 450px; position: relative; overflow: hidden;
+        }
+        .login-container::before {
+            content: ''; position: absolute; top: 0; right: 0; width: 150px; height: 150px;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='none' stroke='%230a3d62' stroke-width='2'/%3E%3Ccircle cx='50' cy='50' r='30' fill='none' stroke='%233c6382' stroke-width='1.5'/%3E%3Cline x1='50' y1='5' x2='50' y2='20' stroke='%230a3d62' stroke-width='2'/%3E%3Cline x1='50' y1='80' x2='50' y2='95' stroke='%230a3d62' stroke-width='2'/%3E%3Cline x1='5' y1='50' x2='20' y2='50' stroke='%230a3d62' stroke-width='2'/%3E%3Cline x1='80' y1='50' x2='95' y2='50' stroke='%230a3d62' stroke-width='2'/%3E%3C/svg%3E") no-repeat center;
+            background-size: contain; opacity: 0.05; pointer-events: none;
+        }
+        .header-logo { text-align: center; margin-bottom: 35px; }
+        .header-logo .icon-circle {
+            width: 70px; height: 70px; background: linear-gradient(135deg, #0a3d62, #3c6382);
+            border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+            margin-bottom: 15px; font-size: 30px; color: white;
+        }
+        .header-logo h1 { font-size: 20px; color: #0a3d62; margin-bottom: 5px; }
+        .header-logo h2 { font-size: 14px; color: #666; font-weight: normal; }
+        .form-group { margin-bottom: 22px; }
+        .form-group label { display: block; margin-bottom: 8px; color: #333; font-weight: bold; font-size: 14px; }
+        .form-group .input-icon { position: relative; }
+        .form-group .input-icon .icon { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: #999; font-size: 18px; }
+        .form-group input {
+            width: 100%; padding: 14px 45px 14px 15px; border: 2px solid #e0e0e0;
+            border-radius: 12px; font-size: 15px; background: #fafafa; color: #333;
+        }
+        .form-group input:focus { outline: none; border-color: #0a3d62; background: #fff; box-shadow: 0 0 0 4px rgba(10,61,98,0.1); }
+        .btn-login {
+            width: 100%; padding: 15px; background: linear-gradient(135deg, #0a3d62, #3c6382);
+            color: white; border: none; border-radius: 12px; font-size: 17px; font-weight: bold; cursor: pointer;
+        }
+        .btn-login:hover { background: linear-gradient(135deg, #0c4a75, #457b9d); transform: translateY(-2px); box-shadow: 0 10px 25px rgba(10,61,98,0.3); }
+        .error-message { color: #e74c3c; text-align: center; margin-top: 15px; font-size: 13px; display: none; padding: 10px; background: #fdecea; border-radius: 8px; }
+        .error-message.show { display: block; }
+        .footer-info { text-align: center; margin-top: 25px; font-size: 12px; color: #999; }
+        .toggle-password {
+            position: absolute; left: 15px; top: 50%; transform: translateY(-50%);
+            cursor: pointer; color: #999; font-size: 16px; background: none; border: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="header-logo">
+            <div class="icon-circle">📡</div>
+            <h1>إدارة خدمات المعلوماتية</h1>
+            <h2>مديرية اتصالات النجف الأشرف - وزارة الاتصالات</h2>
+        </div>
+        <form id="loginForm">
+            <div class="form-group">
+                <label>اسم المستخدم</label>
+                <div class="input-icon">
+                    <span class="icon">👤</span>
+                    <input type="text" id="username" placeholder="أدخل اسم المستخدم" required autocomplete="username">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>كلمة المرور</label>
+                <div class="input-icon">
+                    <span class="icon">🔒</span>
+                    <input type="password" id="password" placeholder="أدخل كلمة المرور" required autocomplete="current-password">
+                    <button type="button" class="toggle-password" id="togglePassword">👁️</button>
+                </div>
+            </div>
+            <div class="error-message" id="errorMessage"></div>
+            <button type="submit" class="btn-login">تسجيل الدخول</button>
+        </form>
+        <div class="footer-info">© 2024 وزارة الاتصالات - مديرية اتصالات النجف الأشرف</div>
+    </div>
+
+    <script>
+        // تحميل المستخدمين من localStorage أو إنشاء الافتراضي
+        const USERS_KEY = 'app_users';
+        function loadUsers() {
+            let users = localStorage.getItem(USERS_KEY);
+            if (users) return JSON.parse(users);
+            // مستخدمون افتراضيون مع إضافة صورة فارغة
+            const defaultUsers = {
+                'admin': { password: 'Admin@2024', role: 'admin', name: 'مدير النظام', department: 'الإدارة', avatar: '' },
+                'marketing1': { password: 'Mkt@2024', role: 'marketing', name: 'أحمد الموسوي', department: 'شعبة التسويق', avatar: '' },
+                'marketing2': { password: 'Mkt@2024', role: 'marketing', name: 'زينب الحسيني', department: 'شعبة التسويق', avatar: '' },
+                'services1': { password: 'Srv@2024', role: 'services', name: 'علي العامري', department: 'شعبة إدارة الخدمات', avatar: '' },
+                'services2': { password: 'Srv@2024', role: 'services', name: 'فاطمة الربيعي', department: 'شعبة إدارة الخدمات', avatar: '' },
+                'services3': { password: 'Srv@2024', role: 'services', name: 'حسن الكاظمي', department: 'شعبة إدارة الخدمات', avatar: '' },
+                'services4': { password: 'Srv@2024', role: 'services', name: 'مريم الجبوري', department: 'شعبة إدارة الخدمات', avatar: '' }
+            };
+            localStorage.setItem(USERS_KEY, JSON.stringify(defaultUsers));
+            return defaultUsers;
+        }
+        const usersDB = loadUsers();
+
+        let failedAttempts = {};
+        const MAX_ATTEMPTS = 5;
+        const LOCKOUT_TIME = 15 * 60 * 1000;
+
+        document.getElementById('togglePassword').addEventListener('click', function() {
+            const pwd = document.getElementById('password');
+            if (pwd.type === 'password') { pwd.type = 'text'; this.textContent = '🙈'; }
+            else { pwd.type = 'password'; this.textContent = '👁️'; }
+        });
+
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.classList.remove('show');
+
+            if (!usersDB[username]) {
+                errorDiv.textContent = '❌ اسم المستخدم غير صحيح';
+                errorDiv.classList.add('show'); return;
+            }
+
+            if (failedAttempts[username] && failedAttempts[username].lockedUntil > Date.now()) {
+                const mins = Math.ceil((failedAttempts[username].lockedUntil - Date.now())/60000);
+                errorDiv.textContent = `🔒 تم قفل الحساب. حاول بعد ${mins} دقيقة`;
+                errorDiv.classList.add('show'); return;
+            }
+
+            if (usersDB[username].password !== password) {
+                if (!failedAttempts[username]) failedAttempts[username] = { count:0, lockedUntil:0 };
+                failedAttempts[username].count++;
+                const remaining = MAX_ATTEMPTS - failedAttempts[username].count;
+                if (remaining <= 0) {
+                    failedAttempts[username].lockedUntil = Date.now() + LOCKOUT_TIME;
+                    errorDiv.textContent = '🔒 تم قفل الحساب لمدة 15 دقيقة';
+                } else {
+                    errorDiv.textContent = `❌ كلمة مرور خاطئة. المحاولات المتبقية: ${remaining}`;
+                }
+                errorDiv.classList.add('show'); return;
+            }
+
+            // تسجيل دخول ناجح
+            if (failedAttempts[username]) failedAttempts[username] = { count:0, lockedUntil:0 };
+            sessionStorage.setItem('currentUser', JSON.stringify({
+                username: username,
+                name: usersDB[username].name,
+                role: usersDB[username].role,
+                department: usersDB[username].department,
+                avatar: usersDB[username].avatar || '',
+                loginTime: new Date().toISOString()
+            }));
+            window.location.href = 'dashboard.html';
+        });
+
+        if (sessionStorage.getItem('currentUser')) window.location.href = 'dashboard.html';
+    </script>
+</body>
+</html>
